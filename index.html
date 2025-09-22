@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EEG and Brain Signal Visualization</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://unpkg.com/react@17/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .chart {
+            margin: 40px auto;
+            width: 80%;
+        }
+    </style>
+</head>
+<body>
+    <h1>EEG and Brain Signal Visualization</h1>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        function generateSignalData(type) {
+            const x = [];
+            const y = [];
+            for (let i = 0; i < 100; i++) {
+                x.push(i);
+                const value = type === 'EEG' ? Math.sin(i * 0.1) + Math.random() * 0.2 : Math.cos(i * 0.1) + Math.random() * 0.2;
+                y.push(value);
+            }
+            return { x, y };
+        }
+
+        function SignalChart({ title, data }) {
+            React.useEffect(() => {
+                Plotly.newPlot(title, [{
+                    x: data.x,
+                    y: data.y,
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: 'blue' }
+                }], {
+                    title: title,
+                    xaxis: { title: 'Time' },
+                    yaxis: { title: 'Signal Amplitude' }
+                });
+            }, [data]);
+
+            return <div id={title} className="chart"></div>;
+        }
+
+        function App() {
+            const eegData = generateSignalData('EEG');
+            const brainData = generateSignalData('Brain');
+
+            return (
+                <div>
+                    <SignalChart title="EEG Signal" data={eegData} />
+                    <SignalChart title="Brain Signal" data={brainData} />
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
